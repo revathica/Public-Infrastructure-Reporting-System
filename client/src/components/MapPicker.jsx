@@ -51,7 +51,6 @@ export default function MapPicker({ onLocationSelect }) {
       }
 
       const data = await response.json();
-
       const address = data.address || {};
 
       const placeName =
@@ -83,49 +82,80 @@ export default function MapPicker({ onLocationSelect }) {
   };
 
   return (
-    <div>
-      <p className="font-medium mb-2">
-        Select Complaint Location on Map
-      </p>
+    <div className="w-full min-w-0">
 
-      <MapContainer
-        center={[10.8505, 76.2711]}
-        zoom={7}
-        style={{
-          height: "350px",
-          width: "100%",
-          borderRadius: "12px",
-        }}
-      >
-        <TileLayer
-          attribution='&copy; OpenStreetMap contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-
-        <LocationMarker
-          position={position}
-          setPosition={handleSelect}
-        />
-      </MapContainer>
-
-      {loading && (
-        <p className="text-blue-600 mt-3 text-sm">
-          Finding location name...
+      {/* Map Heading */}
+      <div className="mb-3">
+        <p className="font-semibold text-slate-700 text-sm sm:text-base">
+          Select Complaint Location on Map
         </p>
-      )}
 
-      {position && !loading && (
-        <p className="text-green-700 mt-3 text-sm">
-          Selected Location: {position.lat.toFixed(5)},{" "}
-          {position.lng.toFixed(5)}
+        <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          Tap or click on the map to select the exact location.
         </p>
-      )}
+      </div>
 
-      {!position && (
-        <p className="text-gray-500 mt-3 text-sm">
-          Click anywhere on the map to select a location.
-        </p>
-      )}
+      {/* Responsive Map */}
+      <div className="w-full h-[280px] sm:h-[350px] lg:h-[400px] overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+
+        <MapContainer
+          center={[10.8505, 76.2711]}
+          zoom={7}
+          scrollWheelZoom={true}
+          style={{
+            height: "100%",
+            width: "100%",
+          }}
+        >
+          <TileLayer
+            attribution='&copy; OpenStreetMap contributors'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+
+          <LocationMarker
+            position={position}
+            setPosition={handleSelect}
+          />
+
+        </MapContainer>
+
+      </div>
+
+      {/* Location Status */}
+      <div className="mt-3">
+
+        {loading && (
+          <div className="bg-blue-50 text-blue-700 p-3 rounded-lg text-sm">
+            Finding location name...
+          </div>
+        )}
+
+        {position && !loading && (
+          <div className="bg-green-50 text-green-700 p-3 rounded-lg text-sm break-words">
+
+            <p className="font-semibold mb-1">
+              ✓ Location Selected
+            </p>
+
+            <p>
+              Latitude: {position.lat.toFixed(5)}
+            </p>
+
+            <p>
+              Longitude: {position.lng.toFixed(5)}
+            </p>
+
+          </div>
+        )}
+
+        {!position && (
+          <div className="bg-slate-50 text-slate-500 p-3 rounded-lg text-xs sm:text-sm">
+            Click anywhere on the map to select a location.
+          </div>
+        )}
+
+      </div>
+
     </div>
   );
 }
