@@ -104,14 +104,14 @@ const handleSubmit = async (e) => {
                 />
 
                 <input
-                  type="email"
+                  type="text"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
                   required
-                  autoComplete="email"
+                  autoComplete="username"
                   className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-3 text-sm sm:text-base outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition"
-                  placeholder="Enter your email"
+                  placeholder="Enter your email or admin username"
                 />
 
               </div>
