@@ -111,29 +111,56 @@ router.delete(
 );
 
 
+
 // Login
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    // Admin Login
+    if (
+      email === process.env.ADMIN_USERNAME &&
+      password === process.env.ADMIN_PASSWORD
+    ) {
+      const token = jwt.sign(
+        { role: "admin" },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" }
+      );
+
+      return res.json({
+        message: "Admin login successful",
+        token,
+        user: {
+          name: "Admin",
+          email: process.env.ADMIN_USERNAME,
+          role: "admin",
+        },
+      });
+    }
+
+    // Citizen Login
     const user = await User.findOne({ email });
 
-      if (!user || !(await bcrypt.compare(password, user.password))) {
-        return res.status(401).json({ message: "Invalid email or password" });
-      }
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({
+        message: "Invalid email or password",
+      });
+    }
 
-      if (!user.active) {
-        return res.status(403).json({
-          message: "Your account has been deactivated. Please contact admin.",
-        });
-      }
+    if (!user.active) {
+      return res.status(403).json({
+        message: "Your account has been deactivated. Please contact admin.",
+      });
+    }
+
     const token = jwt.sign(
       { id: user._id, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
 
-    res.json({
+    return res.json({
       message: "Login successful",
       token,
       user: {
