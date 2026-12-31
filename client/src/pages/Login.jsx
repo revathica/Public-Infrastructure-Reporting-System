@@ -19,28 +19,33 @@ export default function Login() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
 
-    try {
-      const response = await API.post("/auth/login", form);
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError("");
+  setLoading(true);
 
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
+  try {
+    const response = await API.post("/auth/login", form);
 
-      if (response.data.user.role === "admin") {
-        navigate("/admin-dashboard");
-      } else {
-        navigate("/citizen-dashboard");
-      }
-    } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
-    } finally {
-      setLoading(false);
+    localStorage.setItem("token", response.data.token);
+    localStorage.setItem("user", JSON.stringify(response.data.user));
+
+    if (response.data.user.role === "admin") {
+      navigate("/admin-dashboard");
+    } else if (response.data.user.role === "citizen") {
+      navigate("/citizen-dashboard");
+    } else {
+      setError("Invalid user role");
     }
-  };
+
+  } catch (err) {
+    setError(err.response?.data?.message || "Login failed");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-slate-50 to-cyan-50 px-3 py-8 sm:px-6">
