@@ -47,54 +47,68 @@ router.post("/register", async (req, res) => {
   }
 });
 // Get All Users (Admin)
-router.get("/users", async (req, res) => {
-  try {
-    const users = await User.find().select("-password");
-
-    res.json(users);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+router.get(
+  "/users",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    try {
+      const users = await User.find().select("-password");
+      res.json(users);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
   }
-});
+);
 
 // Update User Status (Admin)
-router.put("/users/:id/status", async (req, res) => {
-  try {
-    const { active } = req.body;
+router.put(
+  "/users/:id/status",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    try {
+      const { active } = req.body;
 
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { active },
-      { new: true }
-    ).select("-password");
+      const user = await User.findByIdAndUpdate(
+        req.params.id,
+        { active },
+        { new: true }
+      ).select("-password");
 
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json({
+        message: "User status updated successfully",
+        user,
+      });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
     }
-
-    res.json({
-      message: "User status updated successfully",
-      user,
-    });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
   }
-});
+);
 
 // Delete User (Admin)
-router.delete("/users/:id", async (req, res) => {
-  try {
-    const user = await User.findByIdAndDelete(req.params.id);
+router.delete(
+  "/users/:id",
+  authMiddleware,
+  adminMiddleware,
+  async (req, res) => {
+    try {
+      const user = await User.findByIdAndDelete(req.params.id);
 
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json({ message: "User deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
     }
-
-    res.json({ message: "User deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
   }
-});
+);
 
 
 // Login
