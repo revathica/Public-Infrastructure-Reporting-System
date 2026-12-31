@@ -116,6 +116,8 @@ router.delete(
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
+    console.log("Admin username configured:", !!process.env.ADMIN_USERNAME);
+console.log("Admin password configured:", !!process.env.ADMIN_PASSWORD);
 
     // Admin Login
     if (
