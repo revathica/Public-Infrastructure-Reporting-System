@@ -1,4 +1,5 @@
 
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -11,7 +12,26 @@ import AdminReports from "./pages/AdminReports";
 import CitizenDashboard from "./pages/CitizenDashboard";
 import SubmitComplaint from "./pages/SubmitComplaint";
 
+// Backend URL
+const API_URL = "https://public-infrastructure-api.onrender.com";
+
 function App() {
+
+  useEffect(() => {
+    // Wake up Render backend
+    fetch(`${API_URL}/api/test`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Backend wake-up failed");
+        }
+        return response.text();
+      })
+      .then((data) => console.log("Backend is active:", data))
+      .catch((error) => {
+        console.error("Backend connection error:", error);
+      });
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>

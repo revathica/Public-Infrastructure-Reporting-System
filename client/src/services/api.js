@@ -2,7 +2,9 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "https://public-infrastructure-api.onrender.com/api",
+  baseURL: import.meta.env.DEV
+    ? "http://localhost:5000/api"
+    : "https://public-infrastructure-api.onrender.com/api",
 });
 
 API.interceptors.request.use((config) => {
